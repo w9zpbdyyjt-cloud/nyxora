@@ -1,39 +1,22 @@
 # تدقيقات | Tadqiqat
 
-A Node.js + Discord.js bot with a Discord OAuth2 dashboard and persistent SQLite storage. This first implementation provides real, connected ticket panels/tickets with transcript export, configurable welcome messages, moderation slash commands, shift tracking, and an audit log. It deliberately does not present unfinished modules as working features.
+Node.js 20+ / Discord.js bot with a Discord OAuth2 dashboard and persistent SQLite data.
 
-## Requirements
-- Node.js 20+
-- A Discord application and bot, with the `bot` and `applications.commands` OAuth scopes
-- Enable **Server Members Intent** in the Discord Developer Portal for welcome events
-- Bot permissions: Manage Channels, View Channels, Send Messages, Read Message History, Attach Files, Ban Members, Kick Members, Moderate Members, and View Audit Log as needed
+## Run
+1. Copy `.env.example` to `.env`; provide Discord bot token, application ID/secret, callback URL, and a long random session secret. Never commit `.env` or `data/`.
+2. Add the exact OAuth redirect URL in Discord Developer Portal. Enable Server Members, Message Content, and Server Moderation intents.
+3. Install and start with `npm install && npm start`. The SQLite database is created under `data/`.
+4. Log in to the dashboard with a Discord account that has Manage Server permission, then choose the server. Configure ticket/welcome channels and the Features JSON API (or settings stored in `feature_settings`). Invite the bot with `bot` and `applications.commands` scopes and the required channel/moderation permissions.
 
-## Setup
-1. Copy `.env.example` to `.env`; set the Discord token, client ID/secret, callback URL, and a strong session secret.
-2. In the Discord Developer Portal, add the exact `DISCORD_REDIRECT_URI` to OAuth2 Redirects and enable Server Members Intent.
-3. Install and start:
-   ```sh
-   npm install
-   npm start
-   ```
-4. Open `http://localhost:3000`, sign in with Discord, and select a server where you have Manage Server permission.
-5. Set a ticket channel (and optionally a category, logs channel, and welcome channel), save, then publish the ticket panel. Bot slash commands are registered at startup.
+## Implemented functionality
+- Discord OAuth2 login and guild authorization; per-guild SQLite settings and authenticated dashboard APIs.
+- Ticket panel, private ticket channels, persisted open/close state and transcript export.
+- Welcome/join/leave logging, ban/kick/timeout moderation commands, and auditable shift start/end reports.
+- Application forms (up to five questions), review-channel approve/reject buttons, decision notes, and applicant DM.
+- Suggestions with persistent up/down votes; multi-option polls with persistent votes and expiry timestamps; XP and leaderboard.
+- Rules acceptance role assignment, support private ticket creation and close flow, configurable jail role and jail/unjail commands.
+- Optional Anti-Nuke monitoring for channel/role deletion and bans, threshold/window settings, audit logging, and configurable timeout response. It is disabled until enabled and requires View Audit Log and Moderate Members permissions.
+- Dashboard APIs expose settings, feature configuration, logs, metrics, and ticket-panel publishing.
 
-The SQLite database is created at `data/tadqiqat.sqlite`. Keep `.env` and `data/` private and back up the database.
-
-## Working functionality
-- Discord OAuth2 sign-in; server list is filtered to servers the signed-in user can manage.
-- Authenticated dashboard updates per-server ticket and welcome configuration, and publishes a real ticket panel using the bot.
-- Ticket button opens a private channel; opening/closing is persisted and logged. Closing uploads a plain-text conversation transcript when possible.
-- `/ticket-panel` publishes a panel from saved configuration.
-- `/ban`, `/kick`, `/timeout`, and `/shift` enforce Discord permissions and record moderation/shift events. Shift sessions cannot overlap; ending a shift records its report.
-- Member joins post the configured welcome message; important bot actions are written to the configured log channel when available and to SQLite.
-
-## Security and deployment notes
-- Never commit `.env`, bot tokens, OAuth secrets, or the SQLite database.
-- Serve behind HTTPS in production; set `NODE_ENV=production` and use a strong `SESSION_SECRET`.
-- The built-in express-session memory store is for a single-process starter deployment only. Use a persistent session store and configure trusted proxy/cookie settings before production scaling.
-- SQLite is suitable for a single-instance deployment. Use a managed database and migrations before horizontal scaling.
-- Grant the bot only the permissions it needs and keep its role below trusted staff roles.
-
-Applications, anti-nuke, jail, XP, suggestions, polls, rules acceptance, staff ratings/weekly reports, and the website support-ticket integration are not implemented in this initial delivery. They are intentionally not represented as working dashboard controls. The natural-language room creation idea remains optional and is omitted.
+## Important limitations / required setup
+Discord credentials, configured channel/role IDs, and a live Discord environment are required for end-to-end testing. The support request flow is Discord-based; website-to-support case synchronization, attachment intake, weekly staff reports/ratings, timed jail release, role/channel create/update Anti-Nuke actions, polls' scheduled message refresh/closure, and descriptive room creation are not implemented. Anti-Nuke is a basic configurable detector, not a guarantee against destructive actors; test with safe thresholds and retain a human owner override. Use a persistent session store and HTTPS for production; the default express-session memory store is single-process development configuration.
