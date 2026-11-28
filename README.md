@@ -1,22 +1,19 @@
-# تدقيقات | Tadqiqat
+# Tadqiqat | تد��يقات
 
-Node.js 20+ / Discord.js bot with a Discord OAuth2 dashboard and persistent SQLite data.
+Node.js 20+ / discord.js 14 bot with Discord OAuth2 dashboard and SQLite persistence.
 
-## Run
-1. Copy `.env.example` to `.env`; provide Discord bot token, application ID/secret, callback URL, and a long random session secret. Never commit `.env` or `data/`.
-2. Add the exact OAuth redirect URL in Discord Developer Portal. Enable Server Members, Message Content, and Server Moderation intents.
-3. Install and start with `npm install && npm start`. The SQLite database is created under `data/`.
-4. Log in to the dashboard with a Discord account that has Manage Server permission, then choose the server. Configure ticket/welcome channels and the Features JSON API (or settings stored in `feature_settings`). Invite the bot with `bot` and `applications.commands` scopes and the required channel/moderation permissions.
+## Setup
+- Copy `.env.example` to `.env`; configure Discord bot credentials, OAuth callback, a long random session secret, and optionally `SUPPORT_INVITE_URL`/`BOT_INVITE_URL`. Never commit `.env` or `data/`.
+- Register the callback URL in Discord Developer Portal. Enable Server Members, Message Content, and Server Moderation intents.
+- `npm install && npm start`; visit the configured dashboard URL and sign in using a Discord account with Manage Server permission.
+- Configure channel/role IDs in the dashboard. The bot needs the relevant channel, thread/message, audit-log and moderation permissions. Configure support staff role, review channel and jail/member roles before using those modules.
 
-## Implemented functionality
-- Discord OAuth2 login and guild authorization; per-guild SQLite settings and authenticated dashboard APIs.
-- Ticket panel, private ticket channels, persisted open/close state and transcript export.
-- Welcome/join/leave logging, ban/kick/timeout moderation commands, and auditable shift start/end reports.
-- Application forms (up to five questions), review-channel approve/reject buttons, decision notes, and applicant DM.
-- Suggestions with persistent up/down votes; multi-option polls with persistent votes and expiry timestamps; XP and leaderboard.
-- Rules acceptance role assignment, support private ticket creation and close flow, configurable jail role and jail/unjail commands.
-- Optional Anti-Nuke monitoring for channel/role deletion and bans, threshold/window settings, audit logging, and configurable timeout response. It is disabled until enabled and requires View Audit Log and Moderate Members permissions.
-- Dashboard APIs expose settings, feature configuration, logs, metrics, and ticket-panel publishing.
+## Connected functionality in this branch
+- OAuth login, per-guild settings, ticket panel publishing, ticket records and dashboard close/transcript.
+- Application settings (up to five questions), persistent review queue, dashboard decisions, reviewer identity, and applicant DM.
+- Support-channel case persistence, status changes, staff replies from the dashboard, user DM notices, transcript logging, close action and optional official invite link.
+- Welcome/join/leave logging, ban/kick/timeout, shift tracking/reports, suggestion votes, polls, XP, rules acceptance, jail/unjail, and basic configurable Anti-Nuke events.
+- Dashboard feature settings, ticket/application/support management, audit-log and metrics views. Arabic/English UI toggle and responsive layout.
 
-## Important limitations / required setup
-Discord credentials, configured channel/role IDs, and a live Discord environment are required for end-to-end testing. The support request flow is Discord-based; website-to-support case synchronization, attachment intake, weekly staff reports/ratings, timed jail release, role/channel create/update Anti-Nuke actions, polls' scheduled message refresh/closure, and descriptive room creation are not implemented. Anti-Nuke is a basic configurable detector, not a guarantee against destructive actors; test with safe thresholds and retain a human owner override. Use a persistent session store and HTTPS for production; the default express-session memory store is single-process development configuration.
+## Limitations
+This is not a production-ready completion of every original specification. This stage does not add multiple ticket types/images/custom button colors; up to three independent application forms and typed answers; Discord channel/role picker; support screenshot uploads or full website-created case flow; weekly staff summaries/ratings and immutable edit history; timed jail release or jail-room provisioning; complete anti-nuke coverage/rollback; automatically refreshed poll results; graphics-based XP cards; rules channel permission management; or description-to-room generation. Browser/device e2e tests against Discord require valid credentials, a deployed callback, a bot, and a test guild; they have not been run in this environment. Express's default in-memory session store is single-process only; production requires HTTPS, persistent session storage, rate limiting, CSRF defenses, backups, and monitoring.
