@@ -1,19 +1,18 @@
 {
   "name": "tadqiqat-discord-bot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Tadqiqat Discord bot and authenticated web dashboard",
   "main": "src/server.js",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
-  },
+  "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js", "test": "node --test" },
   "engines": { "node": ">=20" },
   "dependencies": {
     "better-sqlite3": "^11.8.1",
+    "connect-sqlite3": "^0.9.13",
     "discord.js": "^14.19.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
     "express-session": "^1.18.1"
   }
 }

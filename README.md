@@ -1,19 +1,25 @@
-# Tadqiqat | تد��يقات
+# Tadqiqat | تدقيقات
 
-Node.js 20+ / discord.js 14 bot with Discord OAuth2 dashboard and SQLite persistence.
+## Run locally
+1. Node.js 20+. Copy `.env.example` to `.env`; set the Discord application credentials and a strong random `SESSION_SECRET` locally or in deployment secrets.
+2. In Discord Developer Portal, configure the exact `DISCORD_REDIRECT_URI`. Enable the Server Members, Message Content, and Server Moderation intents.
+3. Run `npm install && npm start`, then open the configured dashboard URL. The bot and dashboard start together; SQLite data and sessions live under `data/`.
+4. The dashboard requires Manage Server permission. The bot requires the least permissions necessary for each configured module.
 
-## Setup
-- Copy `.env.example` to `.env`; configure Discord bot credentials, OAuth callback, a long random session secret, and optionally `SUPPORT_INVITE_URL`/`BOT_INVITE_URL`. Never commit `.env` or `data/`.
-- Register the callback URL in Discord Developer Portal. Enable Server Members, Message Content, and Server Moderation intents.
-- `npm install && npm start`; visit the configured dashboard URL and sign in using a Discord account with Manage Server permission.
-- Configure channel/role IDs in the dashboard. The bot needs the relevant channel, thread/message, audit-log and moderation permissions. Configure support staff role, review channel and jail/member roles before using those modules.
+## Existing functionality retained
+Discord OAuth, tickets, applications, Discord support requests, welcome messages, moderation, shift records, suggestions, polls, XP, rules acceptance, jail role, Anti-Nuke base monitoring, and Arabic/English dashboard remain in the current branch.
 
-## Connected functionality in this branch
-- OAuth login, per-guild settings, ticket panel publishing, ticket records and dashboard close/transcript.
-- Application settings (up to five questions), persistent review queue, dashboard decisions, reviewer identity, and applicant DM.
-- Support-channel case persistence, status changes, staff replies from the dashboard, user DM notices, transcript logging, close action and optional official invite link.
-- Welcome/join/leave logging, ban/kick/timeout, shift tracking/reports, suggestion votes, polls, XP, rules acceptance, jail/unjail, and basic configurable Anti-Nuke events.
-- Dashboard feature settings, ticket/application/support management, audit-log and metrics views. Arabic/English UI toggle and responsive layout.
+## Added in this phase
+- Persistent SQLite-backed web sessions instead of Express's in-memory store.
+- Same-origin checks on all mutating HTTP methods and rate limits for general API, API writes, and OAuth endpoints.
+- Dashboard APIs for bot guild channels/roles and member/ticket/application/support overview, guarded by Manage Server OAuth authorization.
+- Per-guild settings change audit history.
+- Maintenance loop finalizes expired polls (locks options and edits results) and releases timed jail entries if `expires_at` is set in `jailed_members`.
+- Daily SQLite backups to `data/backups/`, retaining the latest seven. Backups and live DB are ignored by Git.
+- Real publish endpoints for rules and support panels.
 
-## Limitations
-This is not a production-ready completion of every original specification. This stage does not add multiple ticket types/images/custom button colors; up to three independent application forms and typed answers; Discord channel/role picker; support screenshot uploads or full website-created case flow; weekly staff summaries/ratings and immutable edit history; timed jail release or jail-room provisioning; complete anti-nuke coverage/rollback; automatically refreshed poll results; graphics-based XP cards; rules channel permission management; or description-to-room generation. Browser/device e2e tests against Discord require valid credentials, a deployed callback, a bot, and a test guild; they have not been run in this environment. Express's default in-memory session store is single-process only; production requires HTTPS, persistent session storage, rate limiting, CSRF defenses, backups, and monitoring.
+## Not deployable as a public website from this repository alone
+A hosting provider/domain and valid Discord application secrets are required. No hosted URL is claimed. Set `PUBLIC_BASE_URL`, `DISCORD_REDIRECT_URI`, `BOT_INVITE_URL`, and `SUPPORT_INVITE_URL` in the hosting environment after deployment. The owner must upload the supplied project image before it can be used; no replacement image has been invented.
+
+## Remaining major work
+Multiple configurable ticket types, panel artwork/button styles and staff-role privacy; up to three independent application forms with typed fields and per-form channels; support attachment upload/case metadata creation without message-parsing; staff permissions and weekly reports/ratings; timed jail command setup and jail-room permissions; broad Anti-Nuke coverage, safe rollback and role-grant detection; XP images and configuration; rules channel permission locking; complete admin event logging; channel creation UI and human-confirmed room changes; backup restore/admin workflow; full end-to-end testing against a Discord test guild and public-host deployment. See feature list and permissions guidance in each module before real guild testing.

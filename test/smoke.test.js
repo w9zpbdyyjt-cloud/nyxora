@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+test('project package declares a test runner and supported runtime',()=>{const p=require('../package.json');assert.ok(p.engines.node.includes('20'));assert.equal(p.scripts.test,'node --test');});
+test('feature labels and routes do not embed Discord secrets',()=>{const fs=require('node:fs');for(const file of ['src/server.js','src/advanced.js','src/bot.js']){const text=fs.readFileSync(require('node:path').join(__dirname,'..',file),'utf8');assert.doesNotMatch(text,/\b[A-Za-z\d_-]{24}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{20,}\b/);}});
